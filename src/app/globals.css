@@ -1,26 +1,171 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-paper: #f6f1e7;
+  --color-sheet: #fbf8f1;
+  --color-ink: #1c1a17;
+  --color-ink-soft: #3a362f;
+  --color-muted: #6b655b;
+  --color-rule: #cfc6b4;
+  --color-rule-soft: #e4dccb;
+  --color-rust: #a8432a;
+  --color-rust-soft: #f1ddd4;
+
+  --font-serif: var(--font-garamond), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-garamond), Georgia, serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-serif);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-rust-soft);
+  }
+  :focus-visible {
+    outline: 1.5px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Small tracked uppercase label */
+  .eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .rule {
+    border-top: 1px solid var(--color-rule);
+  }
+  .rule-double {
+    border-top: 3px double var(--color-ink);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.25rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    border: 1px solid var(--color-ink);
+    transition: background-color 150ms, color 150ms, opacity 150ms;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .btn-primary:hover {
+    background: var(--color-ink-soft);
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--color-ink);
+    border-color: var(--color-rule);
+  }
+  .btn-outline:hover {
+    border-color: var(--color-ink);
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .field {
+    width: 100%;
+    background: var(--color-sheet);
+    border: 1px solid var(--color-rule);
+    padding: 0.6rem 0.75rem;
+    font-size: 1rem;
+    color: var(--color-ink);
+    border-radius: 0;
+    appearance: none;
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-ink);
+  }
+  select.field {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='m1 1 4 4 4-4' stroke='%236b655b'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    padding-right: 2rem;
+  }
+  .label {
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1px solid var(--color-rule);
+    color: var(--color-ink);
+    background: var(--color-sheet);
+  }
+  .chip[data-active="true"] {
+    background: var(--color-rust);
+    border-color: var(--color-rust);
+    color: var(--color-paper);
+  }
+
+  .card {
+    background: var(--color-sheet);
+    border: 1px solid var(--color-rule);
+  }
+
+  /* Centered column: rows sit slightly inside the edge-to-edge banner */
+  .page {
+    width: 100%;
+    max-width: 68rem;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+}
+
+/* Thin, quiet scrollbars in scroll panes */
+.scroll-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-rule) transparent;
+}
+
+/* Dual-thumb range slider: only the thumbs take pointer events */
+.range-thumb::-webkit-slider-thumb {
+  pointer-events: auto;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--color-ink);
+  background: var(--color-sheet);
+  cursor: grab;
+}
+.range-thumb::-moz-range-thumb {
+  pointer-events: auto;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-sheet);
+  cursor: grab;
 }
