@@ -92,9 +92,16 @@ async function ClientDashboard({ viewer }: { viewer: Viewer }) {
             </p>
           </div>
         </div>
-        <Link href="/profile/edit" className="btn btn-outline">
-          Edit profile
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/profile/edit" className="btn btn-outline">
+            Edit profile
+          </Link>
+          {!viewer.photographer && (
+            <Link href="/profile/photographer" className="btn btn-primary">
+              Become a photographer
+            </Link>
+          )}
+        </div>
       </header>
 
       <Section title={`Upcoming bookings (${upcoming.length})`}>
