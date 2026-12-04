@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -12,38 +13,17 @@ function safeNext(next: unknown, fallback = "/") {
   return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
 }
 
-export async function signIn(_: FormState, form: FormData): Promise<FormState> {
+/** Starts Google sign-in. New and returning users go through the same flow. */
+export async function signInWithGoogle(form: FormData) {
+  const next = safeNext(form.get("next"));
+  const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL;
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({
-    email: String(form.get("email") ?? "").trim(),
-    password: String(form.get("password") ?? ""),
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
   });
-  if (error) return { error: "That email and password don't match." };
-  redirect(safeNext(form.get("next")));
-}
-
-const signUpSchema = z.object({
-  full_name: z.string().trim().min(2, "Please enter your name.").max(80),
-  email: z.email("Please enter a valid email."),
-  password: z.string().min(8, "Use at least 8 characters."),
-  role: z.enum(["client", "photographer"]),
-});
-
-export async function signUp(_: FormState, form: FormData): Promise<FormState> {
-  const parsed = signUpSchema.safeParse(Object.fromEntries(form));
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
-  const { full_name, email, password, role } = parsed.data;
-
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: { data: { full_name }, emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm` },
-  });
-  if (error) return { error: error.message };
-  if (!data.session) return { ok: "Check your email to confirm your account, then log in." };
-
-  redirect(role === "photographer" ? "/profile/photographer" : safeNext(form.get("next")));
+  if (error || !data.url) redirect("/login?error=google");
+  redirect(data.url);
 }
 
 export async function signOut() {
