@@ -1,96 +1,136 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { CITIES, SPECIALTIES } from "@/lib/constants";
+import { useRef, useState, useTransition } from "react";
+import { CITIES } from "@/lib/constants";
+import { RATE_CEIL as CEIL, toQuery, type FilterState } from "./query";
 
 const FLOOR = 50;
-const CEIL = 400;
+const YEARS = [
+  [0, "Any"],
+  [3, "3+ years"],
+  [5, "5+ years"],
+  [10, "10+ years"],
+] as const;
 
-type Props = { city: string; type: string; min: number; max: number };
+const pill = "border border-rule bg-paper px-4 py-2.5 text-[17px] transition-colors hover:border-ink";
 
-export function Filters({ city, type, min, max }: Props) {
+/** City picker + Airbnb-style "Filters" sheet (starting rate, experience). State lives in the URL. */
+export function Filters(props: FilterState) {
   const router = useRouter();
   const pathname = usePathname();
   const [pending, start] = useTransition();
-  const [range, setRange] = useState<[number, number]>([min || FLOOR, max || CEIL]);
+  const dlg = useRef<HTMLDialogElement>(null);
+  const [max, setMax] = useState(props.max || CEIL);
+  const [yrs, setYrs] = useState(props.yrs);
 
-  function push(next: Partial<Props>) {
-    const v = { city, type, min: range[0], max: range[1], ...next };
-    const sp = new URLSearchParams();
-    if (v.city) sp.set("city", v.city);
-    if (v.type) sp.set("type", v.type);
-    if (v.min > FLOOR) sp.set("min", String(v.min));
-    if (v.max < CEIL) sp.set("max", String(v.max));
-    start(() => router.replace(`${pathname}${sp.size ? `?${sp}` : ""}`, { scroll: false }));
-  }
+  const push = (next: Partial<FilterState>) =>
+    start(() => router.replace(`${pathname}${toQuery({ ...props, ...next })}`, { scroll: false }));
 
-  const pct = (n: number) => ((n - FLOOR) / (CEIL - FLOOR)) * 100;
+  const extra = (props.max && props.max < CEIL ? 1 : 0) + (props.yrs ? 1 : 0);
 
   return (
-    <div className={`card grid gap-5 p-4 sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:items-end ${pending ? "opacity-70" : ""}`}>
-      <div>
-        <div className="flex items-baseline justify-between">
-          <span className="eyebrow">Hourly rate</span>
-          <span className="text-sm">
-            ${range[0]} – ${range[1]}
-            {range[1] >= CEIL ? "+" : ""}
-          </span>
-        </div>
-        <div className="relative mt-3 h-4">
-          <div className="absolute top-1/2 h-px w-full -translate-y-1/2 bg-rule" />
-          <div
-            className="absolute top-1/2 h-0.5 -translate-y-1/2 bg-ink"
-            style={{ left: `${pct(range[0])}%`, right: `${100 - pct(range[1])}%` }}
-          />
-          {([0, 1] as const).map((i) => (
-            <input
-              key={i}
-              type="range"
-              min={FLOOR}
-              max={CEIL}
-              step={25}
-              value={range[i]}
-              aria-label={i === 0 ? "Minimum hourly rate" : "Maximum hourly rate"}
-              onChange={(e) => {
-                const n = Number(e.target.value);
-                setRange((r) => (i === 0 ? [Math.min(n, r[1] - 25), r[1]] : [r[0], Math.max(n, r[0] + 25)]));
-              }}
-              onPointerUp={() => push({})}
-              onKeyUp={() => push({})}
-              className="range-thumb pointer-events-none absolute inset-0 w-full appearance-none bg-transparent"
-            />
-          ))}
-        </div>
-      </div>
-      <label>
-        <span className="eyebrow label">Location</span>
-        <select className="field !py-1.5" value={city} onChange={(e) => push({ city: e.target.value })}>
-          <option value="">Any city</option>
+    <div className={`flex items-center gap-2.5 ${pending ? "opacity-70" : ""}`}>
+      <label className="relative">
+        <span className="sr-only">Borough</span>
+        <select className={`${pill} cursor-pointer appearance-none pr-9`} value={props.city} onChange={(e) => push({ city: e.target.value })}>
+          <option value="">All of New York</option>
           {CITIES.map((c) => (
             <option key={c}>{c}</option>
           ))}
         </select>
-      </label>
-      <label>
-        <span className="eyebrow label">Specialty</span>
-        <select className="field !py-1.5" value={type} onChange={(e) => push({ type: e.target.value })}>
-          <option value="">Any specialty</option>
-          {SPECIALTIES.map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
+        <span className="pointer-events-none absolute right-4 top-1/2 -mt-1 h-1.5 w-1.5 rotate-45 border-b-[1.5px] border-r-[1.5px] border-ink" aria-hidden="true" />
       </label>
       <button
         type="button"
-        className="btn btn-outline !py-2"
+        aria-haspopup="dialog"
+        className={`${pill} flex items-center gap-2`}
         onClick={() => {
-          setRange([FLOOR, CEIL]);
-          start(() => router.replace(pathname, { scroll: false }));
+          setMax(props.max || CEIL);
+          setYrs(props.yrs);
+          dlg.current?.showModal();
         }}
       >
-        Clear filters
+        Filters
+        {extra > 0 && (
+          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-ink px-1 text-xs text-paper">{extra}</span>
+        )}
       </button>
+
+      <dialog
+        ref={dlg}
+        className="sheet"
+        aria-labelledby="filtersH"
+        onClick={(e) => {
+          if (e.target === dlg.current) dlg.current?.close();
+        }}
+      >
+        <div className="grid grid-cols-[40px_1fr_40px] items-center border-b border-rule px-5 py-3.5">
+          <button type="button" aria-label="Close filters" className="h-9 w-9" onClick={() => dlg.current?.close()}>
+            ✕
+          </button>
+          <h2 id="filtersH" className="text-center text-[22px]">
+            Filters
+          </h2>
+        </div>
+        <div className="px-7">
+          <section className="border-b border-rule py-7">
+            <h3 className="text-2xl">Starting rate</h3>
+            <p className="mb-4 mt-1 text-lg text-muted">
+              Up to <b className="font-semibold text-rust">{max >= CEIL ? "any rate" : `$${max}`}</b>
+              {max < CEIL ? " an hour" : ""}
+            </p>
+            <input
+              type="range"
+              min={FLOOR}
+              max={CEIL}
+              step={25}
+              value={max}
+              aria-label="Maximum starting rate"
+              onChange={(e) => setMax(Number(e.target.value))}
+              className="w-full accent-ink"
+            />
+          </section>
+          <section className="py-7">
+            <h3 className="text-2xl">Experience</h3>
+            <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Minimum years of experience">
+              {YEARS.map(([v, t]) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={yrs === v}
+                  onClick={() => setYrs(v)}
+                  className={`border px-4.5 py-2.5 text-[17px] ${yrs === v ? "border-ink bg-ink text-paper" : "border-rule hover:border-ink"}`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </section>
+        </div>
+        <div className="flex items-center justify-between border-t border-rule px-7 py-4">
+          <button
+            type="button"
+            className="text-lg underline underline-offset-4"
+            onClick={() => {
+              setMax(CEIL);
+              setYrs(0);
+            }}
+          >
+            Clear all
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              dlg.current?.close();
+              push({ max: max >= CEIL ? 0 : max, yrs });
+            }}
+          >
+            Show photographers
+          </button>
+        </div>
+      </dialog>
     </div>
   );
 }

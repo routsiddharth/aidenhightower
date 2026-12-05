@@ -10,28 +10,37 @@ export type PortfolioItem = Database["public"]["Tables"]["portfolio_items"]["Row
 export type PhotographerCard = Pick<
   Photographer,
   "id" | "slug" | "display_name" | "city" | "specialties" | "portrait_url" | "starting_rate_cents" | "years_experience"
-> & { rating: number | null; reviewCount: number };
+> & { rating: number | null; reviewCount: number; photos: { url: string; caption: string }[] };
 
 const CARD_COLUMNS = "id, slug, display_name, city, specialties, portrait_url, starting_rate_cents, years_experience";
 
+/** Cards show work, not faces: attach each photographer's ratings and first few portfolio photos. */
+const PHOTOS_PER_CARD = 6;
 async function withRatings<T extends { id: string }>(rows: T[]) {
-  if (!rows.length) return [] as (T & { rating: number | null; reviewCount: number })[];
-  const { data } = await createPublicClient()
-    .from("photographer_ratings")
-    .select("photographer_id, average, count")
-    .in(
-      "photographer_id",
-      rows.map((r) => r.id),
-    );
+  type Out = T & { rating: number | null; reviewCount: number; photos: { url: string; caption: string }[] };
+  if (!rows.length) return [] as Out[];
+  const supabase = createPublicClient();
+  const ids = rows.map((r) => r.id);
+  const [{ data }, { data: items }] = await Promise.all([
+    supabase.from("photographer_ratings").select("photographer_id, average, count").in("photographer_id", ids),
+    supabase.from("portfolio_items").select("photographer_id, image_url, caption, position").in("photographer_id", ids).order("position"),
+  ]);
   const byId = new Map((data ?? []).map((r) => [r.photographer_id, r]));
+  const photos = new Map<string, { url: string; caption: string }[]>();
+  for (const it of items ?? []) {
+    const list = photos.get(it.photographer_id) ?? [];
+    if (list.length < PHOTOS_PER_CARD) list.push({ url: it.image_url, caption: it.caption });
+    photos.set(it.photographer_id, list);
+  }
   return rows.map((r) => ({
     ...r,
     rating: byId.get(r.id)?.average ?? null,
     reviewCount: byId.get(r.id)?.count ?? 0,
-  }));
+    photos: photos.get(r.id) ?? [],
+  })) as Out[];
 }
 
-export type SearchFilters = { city?: string; type?: string; min?: number; max?: number };
+export type SearchFilters = { city?: string; type?: string; min?: number; max?: number; yrs?: number };
 
 export async function searchPhotographers(filters: SearchFilters): Promise<PhotographerCard[]> {
   "use cache";
@@ -43,6 +52,7 @@ export async function searchPhotographers(filters: SearchFilters): Promise<Photo
   if (filters.type) q = q.contains("specialties", [filters.type]);
   if (filters.min) q = q.gte("starting_rate_cents", filters.min * 100);
   if (filters.max) q = q.lte("starting_rate_cents", filters.max * 100);
+  if (filters.yrs) q = q.gte("years_experience", filters.yrs);
   const { data } = await q.order("years_experience", { ascending: false }).limit(60);
   return withRatings(data ?? []);
 }
@@ -72,6 +82,43 @@ export async function featuredPhotographers(city: string): Promise<PhotographerC
     rows = [...rows, ...(more ?? [])];
   }
   return withRatings(rows);
+}
+
+/**
+ * Home page photograph. One still image that changes each month, taken from a
+ * different photographer's lead frame (rotates through published photographers).
+ */
+export async function photoOfTheMonth() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("photographers");
+
+  const supabase = createPublicClient();
+  const { data: people } = await supabase
+    .from("photographer_profiles")
+    .select("id, slug, display_name")
+    .eq("published", true)
+    .order("created_at");
+  if (!people?.length) return null;
+  const { data: leads } = await supabase
+    .from("portfolio_items")
+    .select("photographer_id, image_url, caption, position")
+    .in("photographer_id", people.map((p) => p.id))
+    .order("position");
+  const lead = new Map<string, { image_url: string; caption: string }>();
+  for (const it of leads ?? []) if (!lead.has(it.photographer_id)) lead.set(it.photographer_id, it);
+  const withWork = people.filter((p) => lead.has(p.id));
+  if (!withWork.length) return null;
+  const now = new Date();
+  const p = withWork[(now.getUTCFullYear() * 12 + now.getUTCMonth()) % withWork.length];
+  const it = lead.get(p.id)!;
+  return {
+    url: it.image_url,
+    caption: it.caption,
+    name: p.display_name,
+    slug: p.slug,
+    month: now.toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }),
+  };
 }
 
 export type PublicReview = { id: string; rating: number; body: string; created_at: string; reviewer: string; event_type: string };

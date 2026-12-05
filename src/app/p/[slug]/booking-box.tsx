@@ -14,7 +14,7 @@ export function BookingBox({ photographerId, firstName, specialties, slug, signe
   if (!signedIn) {
     const next = encodeURIComponent(`/p/${slug}`);
     return (
-      <div className="mt-4 space-y-2">
+      <div className="space-y-2">
         <Link href={`/login?next=${next}`} className="btn btn-primary w-full">
           Request a quote
         </Link>
@@ -27,7 +27,7 @@ export function BookingBox({ photographerId, firstName, specialties, slug, signe
   }
 
   return (
-    <div className="mt-4">
+    <div>
       {!open ? (
         <div className="space-y-2">
           <button type="button" className="btn btn-primary w-full" onClick={() => setOpen(true)}>

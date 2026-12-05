@@ -51,7 +51,7 @@ export function ProfileMenu({ name, avatar, unread, mode, hasPhotographer }: Pro
         )}
       </button>
       {open && (
-        <div role="menu" className="card absolute right-0 top-11 w-64 py-2 shadow-[0_8px_24px_-12px_rgba(28,26,23,.35)]">
+        <div role="menu" className="card absolute right-0 top-11 w-64 text-ink py-2 shadow-[0_8px_24px_-12px_rgba(28,26,23,.35)]">
           <div className="px-4 pb-2">
             <p className="truncate text-lg leading-tight">{name}</p>
             <p className="eyebrow mt-0.5">{mode === "photographer" ? "Photographer view" : "Client view"}</p>

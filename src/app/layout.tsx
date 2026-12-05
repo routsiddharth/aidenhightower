@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { EB_Garamond } from "next/font/google";
-import { Banner } from "@/components/banner";
+import { Suspense } from "react";
+import { SiteHeader, StaticHeader } from "@/components/site-header";
+import { AccountCorner } from "@/components/account-corner";
 import { Footer } from "@/components/footer";
 import { SITE } from "@/lib/constants";
 import "./globals.css";
@@ -20,7 +22,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${garamond.variable} h-full`}>
       <body className="flex min-h-full flex-col">
-        <Banner />
+        <Suspense fallback={<StaticHeader />}>
+          <SiteHeader>
+            <Suspense fallback={<div className="h-9 w-32" />}>
+              <AccountCorner />
+            </Suspense>
+          </SiteHeader>
+        </Suspense>
         <main className="flex-1">{children}</main>
         <Footer />
       </body>

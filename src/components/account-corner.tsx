@@ -6,15 +6,17 @@ export async function AccountCorner() {
   const viewer = await getViewer();
   if (!viewer) {
     return (
-      <nav className="flex items-center gap-3 text-[0.72rem] uppercase tracking-[0.14em]">
-        <Link href="/login" className="hover:underline underline-offset-4">
+      <div className="flex items-center gap-4 whitespace-nowrap sm:gap-7">
+        <Link href="/login" className="eyebrow !text-current hover:underline underline-offset-[6px]">
           Log in
         </Link>
-        <span className="text-rule">/</span>
-        <Link href="/signup" className="btn btn-primary !px-3 !py-1.5">
+        <Link
+          href="/signup"
+          className="eyebrow !text-current border border-current px-3 py-2 sm:px-4 sm:py-2.5 transition-colors hover:bg-ink hover:!text-paper hover:border-ink"
+        >
           Sign up
         </Link>
-      </nav>
+      </div>
     );
   }
   const unread = await getUnreadCount(viewer);

@@ -1,13 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f6f1e7;
-  --color-sheet: #fbf8f1;
-  --color-ink: #1c1a17;
-  --color-ink-soft: #3a362f;
-  --color-muted: #6b655b;
-  --color-rule: #cfc6b4;
-  --color-rule-soft: #e4dccb;
+  --color-paper: #f3f1ec;
+  --color-sheet: #f8f7f3;
+  --color-ink: #0d0d0c;
+  --color-ink-soft: #2e2b27;
+  --color-muted: #57524a;
+  --color-rule: #d8d3c9;
+  --color-rule-soft: #e6e2da;
+  --color-onink: #d6d1c7;
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.1, 1);
   --color-rust: #a8432a;
   --color-rust-soft: #f1ddd4;
 
@@ -41,7 +43,7 @@
 @layer components {
   /* Small tracked uppercase label */
   .eyebrow {
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--color-muted);
@@ -168,4 +170,83 @@
   border-radius: 0;
   background: var(--color-sheet);
   cursor: grab;
+}
+
+/* Wide public pages: edge margins instead of a centred column */
+.wide {
+  width: 100%;
+  padding-inline: 1rem;
+}
+@media (min-width: 768px) {
+  .wide {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Portfolio carousels: native swipe via scroll-snap, no visible scrollbar */
+.snap-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.snap-track::-webkit-scrollbar {
+  display: none;
+}
+.snap-track > * {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+
+/* Native dialogs */
+dialog.sheet {
+  margin: auto;
+  border: 0;
+  padding: 0;
+  width: min(36rem, calc(100vw - 2rem));
+  max-height: min(48rem, calc(100vh - 3rem));
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+}
+dialog.sheet::backdrop {
+  background: rgba(13, 13, 12, 0.5);
+}
+dialog.sheet[open] {
+  animation: sheet-in 0.35s var(--ease-out-soft);
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Hero photograph settles in once */
+.hero-still {
+  animation: hero-settle 2.4s var(--ease-out-soft) both;
+}
+@keyframes hero-settle {
+  from {
+    transform: scale(1.06);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-still,
+  dialog.sheet[open] {
+    animation: none;
+  }
+  .snap-track {
+    scroll-behavior: auto;
+  }
 }
