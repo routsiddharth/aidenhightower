@@ -173,26 +173,31 @@ const STEPS = [
   ["Pay the quote to book", "Pay the quote to lock the date. The photographer is paid after the shoot."],
 ];
 
+/** Reads like a printed booking guide: a short intro on the left, ruled steps on the right. */
 function HowItWorks() {
   return (
-    <section id="how" className="wide scroll-mt-16 border-t border-ink py-24" aria-labelledby="howH">
-      <p className="eyebrow">How it works</p>
-      <h2 id="howH" className="mt-3 text-[clamp(2.6rem,5vw,4.5rem)] leading-none tracking-tight">
-        Four steps.
-        <br />
-        No packages.
-      </h2>
-      <ol className="mt-16 grid gap-12 sm:grid-cols-2 lg:grid-cols-4">
-        {STEPS.map(([t, d], i) => (
-          <li key={t} className="border-t border-rule pt-5">
-            <span className="text-5xl text-muted" aria-hidden="true">
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            <h3 className="mt-4 text-2xl">{t}</h3>
-            <p className="mt-2 text-lg text-muted">{d}</p>
-          </li>
-        ))}
-      </ol>
+    <section id="how" className="wide scroll-mt-16 border-t border-ink pb-28 pt-20" aria-labelledby="howH">
+      <div className="grid gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-20">
+        <div className="md:sticky md:top-28 md:self-start">
+          <h2 id="howH" className="text-[clamp(2.1rem,3.2vw,3rem)] leading-[1.05] tracking-tight">
+            How booking works
+          </h2>
+          <p className="mt-4 max-w-[34ch] text-lg text-muted">
+            No packages to pick from. You tell a photographer about your shoot and they price it for you.
+          </p>
+          <Link href="/photographers" className="eyebrow !text-ink mt-8 inline-block border-b border-ink pb-0.5 hover:!text-rust hover:border-rust">
+            Start browsing →
+          </Link>
+        </div>
+        <ol className="border-t border-ink">
+          {STEPS.map(([t, d]) => (
+            <li key={t} className="grid gap-2 border-b border-rule py-7 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] sm:gap-10">
+              <h3 className="text-[clamp(1.6rem,2.2vw,2rem)] leading-tight">{t}</h3>
+              <p className="text-lg leading-relaxed text-muted sm:pt-1.5">{d}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }
