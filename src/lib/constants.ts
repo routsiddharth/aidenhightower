@@ -8,8 +8,11 @@ export const SITE = {
   place: "New York",
   established: "2026",
   motto: "Working photographers, booked by the hour",
-  contactEmail: "hello@example.com",
+  /** Placeholder until the real inbox exists. Set CONTACT_EMAIL to replace it. */
+  contactEmail: process.env.CONTACT_EMAIL || "hello@example.com",
 };
+
+export const CONTACT_ISSUES = ["General inquiry", "Quote request", "Feedback", "Other"] as const;
 
 /** Smallest quote allowed, so card fees don't swallow tiny bookings. */
 export const MIN_QUOTE_CENTS = 2500;

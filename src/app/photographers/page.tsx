@@ -31,7 +31,7 @@ async function Browse({ f, min }: { f: FilterState; min: number }) {
 
   return (
     <>
-      <div className="sticky top-[61px] z-30 border-b border-rule bg-paper">
+      <div className="sticky top-12 z-30 border-b border-rule bg-paper">
         <div className="wide flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2">
           <nav className="-mb-2 flex gap-7 overflow-x-auto" aria-label="Specialty">
             {["", ...SPECIALTIES].map((s) => {

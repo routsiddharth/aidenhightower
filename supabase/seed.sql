@@ -1,7 +1,8 @@
 -- Local development seed. Every account's password is: password123
 -- Client:        alex@example.com
 -- Photographers: margaret@example.com, daniel@example.com, ines@example.com,
---                harriet@example.com, theo@example.com, priya@example.com
+--                harriet@example.com, theo@example.com, priya@example.com,
+--                marcus@example.com, nadia@example.com
 
 create or replace function pg_temp.seed_user(uid uuid, mail text, name text)
 returns void language plpgsql as $$
@@ -102,6 +103,32 @@ insert into public.portfolio_items (photographer_id, image_url, caption, categor
   ('00000000-0000-4000-b000-000000000006', 'https://images.unsplash.com/photo-1511578314322-379afb476865?w=1600&q=80', 'Launch dinner, Williamsburg.', 'Event', 0),
   ('00000000-0000-4000-b000-000000000006', 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=900&q=80', 'Friends, before the toasts.', 'Event', 1),
   ('00000000-0000-4000-b000-000000000006', 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=900&q=80', 'Courthouse wedding, then the beach.', 'Wedding', 2);
+
+-- ---------------------------------------------------------------------------
+-- More demo photographers, so the home page's sports and events rows are full
+-- ---------------------------------------------------------------------------
+select pg_temp.seed_user('00000000-0000-4000-b000-000000000007', 'marcus@example.com', 'Marcus Bell');
+select pg_temp.seed_user('00000000-0000-4000-b000-000000000008', 'nadia@example.com', 'Nadia Haddad');
+update public.profiles set active_mode = 'photographer' where id in ('00000000-0000-4000-b000-000000000007', '00000000-0000-4000-b000-000000000008');
+
+insert into public.photographer_profiles
+  (id, slug, display_name, city, specialties, bio, portrait_url, starting_rate_cents, years_experience, reply_time, stripe_onboarded, published)
+values
+  ('00000000-0000-4000-b000-000000000007', 'marcus-bell', 'Marcus Bell', 'Brooklyn',
+   '{Sports}',
+   'Marcus grew up playing pickup in Bed-Stuy and now photographs it. He covers leagues, school teams and training days, and stays until the last whistle.',
+   'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=900&q=80', 18000, 7, 'Within 4 hours', true, true),
+  ('00000000-0000-4000-b000-000000000008', 'nadia-haddad', 'Nadia Haddad', 'New York',
+   '{Sports,Event}',
+   'Nadia works races, swim meets and the parties afterwards. She likes early call times, bad weather and finish lines.',
+   'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=900&q=80', 16500, 6, 'Within a day', true, true);
+
+insert into public.portfolio_items (photographer_id, image_url, caption, category, position) values
+  ('00000000-0000-4000-b000-000000000007', 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=1600&q=80', 'Evening run at the court.', 'Sports', 0),
+  ('00000000-0000-4000-b000-000000000007', 'https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=900&q=80', 'Match night.', 'Sports', 1),
+  ('00000000-0000-4000-b000-000000000008', 'https://images.unsplash.com/photo-1530549387789-4c1017266635?w=1600&q=80', 'Lane four.', 'Sports', 0),
+  ('00000000-0000-4000-b000-000000000008', 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=900&q=80', 'Saturday long run.', 'Sports', 1),
+  ('00000000-0000-4000-b000-000000000008', 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=900&q=80', 'After the race, downtown.', 'Event', 2);
 
 -- ---------------------------------------------------------------------------
 -- Alex's conversations (from the mockups)

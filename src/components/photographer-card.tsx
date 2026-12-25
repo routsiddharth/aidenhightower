@@ -13,7 +13,7 @@ const arrow =
 export function PhotographerCard({ p }: { p: Card }) {
   const track = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
-  const photos = p.photos.length ? p.photos : p.portrait_url ? [{ url: p.portrait_url, caption: p.display_name }] : [];
+  const photos = p.photos.length ? p.photos : p.portrait_url ? [{ url: p.portrait_url, caption: p.display_name, category: "" }] : [];
   const n = photos.length;
   const href = `/p/${p.slug}`;
 
@@ -142,9 +142,9 @@ export function PhotographerCard({ p }: { p: Card }) {
           <p className="text-[17px] leading-snug text-muted">
             {p.specialties.join(", ")} · {p.city}
           </p>
-          <p className="mt-1.5 text-[17px]">
-            <b className="font-semibold">{money(p.starting_rate_cents)}</b> /hr starting
-            {p.rating ? <span className="text-muted"> · ★ {p.rating.toFixed(1)}</span> : null}
+          <p className="mt-1.5 text-[17px] text-muted">
+            {money(p.starting_rate_cents)} /hr starting
+            {p.rating ? ` · ★ ${p.rating.toFixed(1)}` : null}
           </p>
           <p className="text-[17px] text-muted">{p.years_experience} yrs of experience</p>
         </div>

@@ -21,7 +21,7 @@ Open http://localhost:3100. Every seed account's password is `password123`:
 |---|---|
 | `alex@example.com` | Client (has an inquiry, a ready quote, and an upcoming booking) |
 | `margaret@example.com` | Wedding/event photographer |
-| `daniel@`, `ines@`, `harriet@`, `theo@`, `priya@example.com` | Other photographers |
+| `daniel@`, `ines@`, `harriet@`, `theo@`, `priya@`, `marcus@`, `nadia@example.com` | Other photographers |
 
 Without Stripe keys, the payment page shows a **Simulate payment** button so you can try the whole flow. That button is disabled in production. Emails print to the server console until `RESEND_API_KEY` is set.
 
@@ -39,5 +39,5 @@ Without Stripe keys, the payment page shows a **Simulate payment** button so you
 
 1. **Supabase:** create a project, run `npx supabase link` then `npx supabase db push`. Sign-in is Google only. Create an OAuth client in Google Cloud (Web application) with `https://<project-ref>.supabase.co/auth/v1/callback` as the redirect URI, then enable Google under **Authentication → Sign In / Providers** with its client ID and secret. Under **URL Configuration**, set the Site URL to your domain and add `https://yourdomain/**` to the redirect URLs.
 2. **Stripe:** enable Connect (Express) and set `STRIPE_SECRET_KEY`. Add a webhook to `https://yourdomain/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `account.updated`, and set `STRIPE_WEBHOOK_SECRET`.
-3. **Resend:** verify your sending domain and set `RESEND_API_KEY` and `EMAIL_FROM`.
+3. **Resend:** verify your sending domain and set `RESEND_API_KEY` and `EMAIL_FROM`. Set `CONTACT_EMAIL` to the inbox that should receive the contact form; until then the form reports an error rather than losing messages.
 4. **Vercel:** import the repo, set every variable from `.env.example` (`NEXT_PUBLIC_SITE_URL` = your domain, plus a long random `CRON_SECRET`), and deploy. The cron in `vercel.json` runs daily.

@@ -4,6 +4,15 @@ import { NextResponse, type NextRequest } from "next/server";
 const SIGNED_IN_ONLY = ["/messages", "/profile", "/checkout"];
 
 export async function proxy(request: NextRequest) {
+  // When a return address isn't on Supabase's allow-list, it sends people to the home page instead.
+  // Finish the sign-in (or show its error) rather than dropping it silently.
+  const { pathname, searchParams } = request.nextUrl;
+  if (pathname === "/" && (searchParams.has("code") || searchParams.has("error"))) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/callback";
+    return NextResponse.redirect(url);
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

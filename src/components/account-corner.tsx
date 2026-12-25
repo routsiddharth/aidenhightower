@@ -12,7 +12,7 @@ export async function AccountCorner() {
         </Link>
         <Link
           href="/signup"
-          className="eyebrow !text-current border border-current px-3 py-2 sm:px-4 sm:py-2.5 transition-colors hover:bg-ink hover:!text-paper hover:border-ink"
+          className="eyebrow !text-current border border-current px-3 py-1 sm:px-4 transition-colors hover:bg-ink hover:!text-paper hover:border-ink"
         >
           Sign up
         </Link>

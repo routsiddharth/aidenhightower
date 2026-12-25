@@ -77,7 +77,7 @@ export function Filters(props: FilterState) {
           <section className="border-b border-rule py-7">
             <h3 className="text-2xl">Starting rate</h3>
             <p className="mb-4 mt-1 text-lg text-muted">
-              Up to <b className="font-semibold text-rust">{max >= CEIL ? "any rate" : `$${max}`}</b>
+              Up to <b className="font-normal">{max >= CEIL ? "any rate" : `$${max}`}</b>
               {max < CEIL ? " an hour" : ""}
             </p>
             <input

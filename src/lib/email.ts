@@ -2,7 +2,7 @@ import "server-only";
 import { Resend } from "resend";
 import { SITE } from "./constants";
 
-type Email = { to: string; subject: string; heading: string; lines: string[]; cta?: { label: string; url: string } };
+type Email = { to: string; subject: string; heading: string; lines: string[]; cta?: { label: string; url: string }; replyTo?: string };
 
 function html({ heading, lines, cta }: Email) {
   const p = (s: string) =>
@@ -19,23 +19,30 @@ function html({ heading, lines, cta }: Email) {
   </div></div>`;
 }
 
-/** Sends through Resend when RESEND_API_KEY is set; otherwise logs to the server console. */
-export async function sendEmail(email: Email) {
+/**
+ * Sends through Resend when RESEND_API_KEY is set; otherwise logs to the server console.
+ * Resolves to whether Resend accepted the email.
+ */
+export async function sendEmail(email: Email): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key) {
     console.info(`[email:dev] to=${email.to} subject="${email.subject}"\n  ${email.lines.join("\n  ")}${email.cta ? `\n  -> ${email.cta.url}` : ""}`);
-    return;
+    return false;
   }
   try {
-    await new Resend(key).emails.send({
+    const { error } = await new Resend(key).emails.send({
       from: process.env.EMAIL_FROM ?? `${SITE.name} <onboarding@resend.dev>`,
       to: email.to,
       subject: email.subject,
       html: html(email),
+      replyTo: email.replyTo,
     });
+    if (error) console.error("[email] send failed", error);
+    return !error;
   } catch (err) {
     // Email is best-effort; never block a booking on it.
     console.error("[email] send failed", err);
+    return false;
   }
 }
 

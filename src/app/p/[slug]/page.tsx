@@ -40,12 +40,12 @@ async function PhotographerPage({ slug }: { slug: string }) {
         ← All photographers
       </Link>
 
-      {/* LinkedIn-style header: tall headshot on the left, details and bio on the right */}
-      <section className="mt-7 grid items-start gap-6 md:grid-cols-[minmax(240px,340px)_minmax(0,1fr)] md:gap-16">
-        <div className="aspect-[3/4] w-full max-w-[260px] overflow-hidden bg-rule-soft md:max-w-none">
+      {/* Headshot, details, then a booking box. The headshot stretches so its bottom edge lines up with the box. */}
+      <section className="mt-7 grid gap-6 md:grid-cols-[minmax(220px,300px)_minmax(0,1fr)] md:gap-x-12 lg:grid-cols-[minmax(240px,320px)_minmax(0,1fr)_minmax(280px,320px)]">
+        <div className="relative aspect-[3/4] w-full max-w-[260px] overflow-hidden bg-rule-soft md:row-span-2 md:aspect-auto md:min-h-[400px] md:max-w-none lg:row-span-1">
           {p.portrait_url && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={p.portrait_url} alt={`Portrait of ${p.display_name}`} className="h-full w-full object-cover" />
+            <img src={p.portrait_url} alt={`Portrait of ${p.display_name}`} className="absolute inset-0 h-full w-full object-cover" />
           )}
         </div>
 
@@ -69,29 +69,26 @@ async function PhotographerPage({ slug }: { slug: string }) {
 
           <p className="mt-6 max-w-[56ch] text-[21px] leading-[1.55]">{p.bio}</p>
 
-          <div className="mt-8 max-w-sm">
-            <p className="mb-4 text-[17px] text-muted">
-              <span className="text-[28px] text-rust">{money(p.starting_rate_cents)}</span> /hr starting · custom quote
-            </p>
-            <Suspense fallback={<div className="h-28" />}>
-              <BookingActions photographerId={p.id} firstName={firstName} specialties={p.specialties} slug={p.slug} />
-            </Suspense>
-          </div>
         </div>
+
+        <aside className="card self-end p-6" aria-label={`Book ${firstName}`}>
+          <p className="mb-4 text-[19px] text-muted">{money(p.starting_rate_cents)} /hr starting · custom quote</p>
+          <Suspense fallback={<div className="h-[7.75rem]" />}>
+            <BookingActions photographerId={p.id} firstName={firstName} specialties={p.specialties} slug={p.slug} />
+          </Suspense>
+        </aside>
       </section>
     </div>
 
     {/* Horizontal rule, then the work */}
-    <section className="mt-16 border-t border-ink pt-10" aria-labelledby="workH">
-      <div className="wide flex items-baseline justify-between gap-4">
+    <section className="wide mt-12" aria-labelledby="workH">
+      <div className="flex items-baseline justify-between gap-4 border-t border-ink pt-8">
         <h2 id="workH" className="eyebrow !text-ink">
           Work · {items.length} {items.length === 1 ? "photograph" : "photographs"}
         </h2>
         <p className="eyebrow hidden sm:block">Select a photograph to enlarge</p>
       </div>
-      <div className="wide">
-        <Gallery items={items} name={p.display_name} />
-      </div>
+      <Gallery items={items} name={p.display_name} />
     </section>
 
     <div className="wide">

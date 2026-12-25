@@ -9,7 +9,7 @@ export function Avatar({ name, src, size = 36, square = true }: { name: string; 
   return (
     <span
       style={{ ...style, fontSize: size * 0.36 }}
-      className={`flex shrink-0 items-center justify-center border border-ink-soft bg-sheet tracking-wider ${square ? "" : "rounded-full"}`}
+      className={`flex shrink-0 items-center justify-center border border-ink-soft bg-sheet text-ink tracking-wider ${square ? "" : "rounded-full"}`}
       aria-hidden="true"
     >
       {initials(name)}

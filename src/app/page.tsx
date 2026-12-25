@@ -1,30 +1,19 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { featuredPhotographers, photoOfTheMonth, type PhotographerCard } from "@/lib/queries";
+import { photoOfTheMonth, searchPhotographers, type PhotographerCard } from "@/lib/queries";
 import { getViewer } from "@/lib/viewer";
-import { CITIES, SPECIALTIES } from "@/lib/constants";
+import { CITIES, SPECIALTIES, type Specialty } from "@/lib/constants";
 import { money } from "@/lib/format";
 
 export default function HomePage() {
   return (
     <>
       <Hero />
-
-      <section className="wide pb-24 pt-24" aria-labelledby="featured">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 id="featured" className="eyebrow !text-ink">
-            Featured photographers
-          </h2>
-          <Link href="/photographers" className="eyebrow !text-ink border-b border-ink pb-0.5 hover:!text-rust hover:border-rust">
-            See all →
-          </Link>
-        </div>
-        <Suspense fallback={<FeaturedSkeleton />}>
-          <Featured />
+      <div className="wide space-y-16 pt-16">
+        <Suspense fallback={<RowSkeleton />}>
+          <Rows />
         </Suspense>
-      </section>
-
-      <HowItWorks />
+      </div>
     </>
   );
 }
@@ -63,7 +52,7 @@ async function Hero() {
                 {photo.name}
               </Link>
             </p>
-            <p className="eyebrow !text-white/85 whitespace-nowrap">Photograph of the month · {photo.month}</p>
+            <p className="eyebrow !text-white/85 sm:whitespace-nowrap">Photograph of the month · {photo.month}</p>
           </div>
         )}
       </div>
@@ -106,98 +95,88 @@ function SearchForm() {
   );
 }
 
-/* ---------- featured photographers ---------- */
-async function Featured() {
+/* ---------- rows of photographers ---------- */
+const PER_ROW = 4;
+
+async function Rows() {
   const viewer = await getViewer();
   const city = viewer?.profile.city || "New York";
-  const photographers = await featuredPhotographers(city);
-  if (!photographers.length) return <p className="mt-8 italic text-muted">No photographers yet.</p>;
+  const all = await searchPhotographers({});
+  if (!all.length) return <p className="italic text-muted">No photographers yet.</p>;
+
+  const near = [...all.filter((p) => p.city === city), ...all.filter((p) => p.city !== city)];
+  const favourites = all
+    .filter((p) => p.rating)
+    .sort((a, b) => b.rating! - a.rating! || b.reviewCount - a.reviewCount);
+  const by = (type: Specialty) => all.filter((p) => p.specialties.includes(type));
+
   return (
-    <ul className="mt-8 border-y border-ink">
-      {photographers.map((p) => (
-        <FeaturedRow key={p.id} p={p} />
-      ))}
-    </ul>
+    <>
+      <Row id="near" title="Featured photographers near you" people={near} />
+      <Row id="favourites" title="Our favourites" people={favourites} />
+      <Row id="sports" title="Featured in sports" people={by("Sports")} type="Sports" />
+      <Row id="events" title="Featured in events" people={by("Event")} type="Event" />
+    </>
   );
 }
 
-function FeaturedRow({ p }: { p: PhotographerCard }) {
-  const thumb = p.photos[0]?.url ?? p.portrait_url;
+function Row({ id, title, people, type }: { id: string; title: string; people: PhotographerCard[]; type?: Specialty }) {
+  if (!people.length) return null;
   return (
-    <li className="border-b border-rule last:border-b-0">
-      <Link
-        href={`/p/${p.slug}`}
-        className="group relative grid grid-cols-[64px_1fr_auto] items-center gap-x-4 gap-y-1 py-3.5 transition-colors hover:bg-ink hover:text-paper md:grid-cols-[1fr_auto_auto] md:gap-x-10 md:py-4 md:pr-0"
-      >
-        {thumb && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={thumb}
-            alt=""
-            loading="lazy"
-            className="row-span-2 h-20 w-16 object-cover md:pointer-events-none md:absolute md:right-[34rem] md:top-1/2 md:z-10 md:h-64 md:w-52 md:-translate-y-1/2 md:rotate-2 md:opacity-0 md:shadow-2xl md:transition md:duration-300 md:group-hover:rotate-0 md:group-hover:opacity-100"
-          />
-        )}
-        <span className="col-span-2 text-[clamp(2.2rem,4.4vw,4.25rem)] leading-none tracking-tight md:col-span-1 md:pl-2">{p.display_name}</span>
-        <span className="text-base md:w-72">
-          <i className="block">{p.specialties.join(", ")}</i>
-          <span className="eyebrow !text-current opacity-70">
-            {p.city} · {p.years_experience} years
-          </span>
-        </span>
-        <span className="justify-self-end whitespace-nowrap text-right md:w-44 md:pr-2">
-          <span className="eyebrow !text-current opacity-70">From </span>
-          <b className="text-2xl font-normal text-rust group-hover:text-paper">{money(p.starting_rate_cents)}</b>
-          <span className="eyebrow !text-current opacity-70">/hr</span>
-        </span>
+    <section aria-labelledby={id}>
+      <div className="flex items-center justify-between gap-4">
+        <h2 id={id} className="text-[clamp(1.6rem,2.4vw,2.25rem)] leading-tight tracking-tight">
+          {title}
+        </h2>
+        <Link href={type ? `/photographers?type=${type}` : "/photographers"} className="btn btn-primary" aria-label={`See all: ${title}`}>
+          See all
+        </Link>
+      </div>
+      <ul className="snap-track mt-5 gap-2 md:!grid md:grid-cols-4">
+        {people.slice(0, PER_ROW).map((p) => (
+          <Tile key={p.id} p={p} type={type} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** One photograph shown whole, like a print on a wall, with the photographer's details around it. */
+function Tile({ p, type }: { p: PhotographerCard; type?: Specialty }) {
+  const photo = p.photos.find((ph) => ph.category === type) ?? p.photos[0];
+  const src = photo?.url ?? p.portrait_url;
+  return (
+    <li className="max-md:!basis-[72%]">
+      <Link href={`/p/${p.slug}`} className="group block">
+        <div className="flex aspect-[4/5] flex-col bg-rule-soft p-4 transition-colors group-hover:bg-rule">
+          <h3 className="eyebrow !text-ink">{p.display_name}</h3>
+          <div className="flex min-h-0 flex-1 items-center justify-center p-3">
+            {src && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={src}
+                alt={photo?.caption ?? `Portrait of ${p.display_name}`}
+                loading="lazy"
+                className="max-h-full max-w-full object-contain shadow-[0_10px_24px_-10px_rgba(0,0,0,.45)]"
+              />
+            )}
+          </div>
+        </div>
+        <p className="mt-2.5 text-lg leading-snug">{p.specialties.join(", ")}</p>
+        <p className="text-[17px] leading-snug text-muted">
+          {p.city} · {money(p.starting_rate_cents)} /hr starting
+        </p>
       </Link>
     </li>
   );
 }
 
-function FeaturedSkeleton() {
+function RowSkeleton() {
   return (
-    <ul className="mt-8 border-y border-ink">
-      {Array.from({ length: 4 }, (_, i) => (
-        <li key={i} className="h-24 animate-pulse border-b border-rule bg-rule-soft/40" />
+    <div className="grid grid-cols-2 gap-2 pt-14 md:grid-cols-4">
+      {Array.from({ length: PER_ROW }, (_, i) => (
+        <div key={i} className="aspect-[4/5] animate-pulse bg-rule-soft" />
       ))}
-    </ul>
-  );
-}
-
-/* ---------- how it works ---------- */
-const STEPS = [
-  ["Browse portfolios", "Look at full bodies of work. Filter by borough, specialty and starting rate."],
-  ["Message about your date", "Tell the photographer what you’re planning — the date, the place, the people."],
-  ["Get a custom quote", "They send a quote written for your shoot. The “from” rate is only where it starts."],
-  ["Pay the quote to book", "Pay the quote to lock the date. The photographer is paid after the shoot."],
-];
-
-/** Reads like a printed booking guide: a short intro on the left, ruled steps on the right. */
-function HowItWorks() {
-  return (
-    <section id="how" className="wide scroll-mt-16 border-t border-ink pb-28 pt-20" aria-labelledby="howH">
-      <div className="grid gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-20">
-        <div className="md:sticky md:top-28 md:self-start">
-          <h2 id="howH" className="text-[clamp(2.1rem,3.2vw,3rem)] leading-[1.05] tracking-tight">
-            How booking works
-          </h2>
-          <p className="mt-4 max-w-[34ch] text-lg text-muted">
-            No packages to pick from. You tell a photographer about your shoot and they price it for you.
-          </p>
-          <Link href="/photographers" className="eyebrow !text-ink mt-8 inline-block border-b border-ink pb-0.5 hover:!text-rust hover:border-rust">
-            Start browsing →
-          </Link>
-        </div>
-        <ol className="border-t border-ink">
-          {STEPS.map(([t, d]) => (
-            <li key={t} className="grid gap-2 border-b border-rule py-7 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] sm:gap-10">
-              <h3 className="text-[clamp(1.6rem,2.2vw,2rem)] leading-tight">{t}</h3>
-              <p className="text-lg leading-relaxed text-muted sm:pt-1.5">{d}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
+    </div>
   );
 }

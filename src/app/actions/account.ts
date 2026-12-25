@@ -16,7 +16,13 @@ function safeNext(next: unknown, fallback = "/") {
 /** Starts Google sign-in. New and returning users go through the same flow. */
 export async function signInWithGoogle(form: FormData) {
   const next = safeNext(form.get("next"));
-  const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL;
+  const site = process.env.NEXT_PUBLIC_SITE_URL;
+  const origin = (await headers()).get("origin") ?? site;
+  // Google may only return to the main address, and the session cookie has to be set there too.
+  // Someone on another production URL (a Vercel deployment link) continues from the main site.
+  if (process.env.VERCEL_ENV === "production" && site && origin !== new URL(site).origin) {
+    redirect(`${new URL(site).origin}/login?next=${encodeURIComponent(next)}`);
+  }
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",

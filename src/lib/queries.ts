@@ -7,29 +7,31 @@ import type { Database } from "./supabase/database.types";
 type Photographer = Database["public"]["Tables"]["photographer_profiles"]["Row"];
 export type PortfolioItem = Database["public"]["Tables"]["portfolio_items"]["Row"];
 
+export type CardPhoto = { url: string; caption: string; category: string | null };
+
 export type PhotographerCard = Pick<
   Photographer,
   "id" | "slug" | "display_name" | "city" | "specialties" | "portrait_url" | "starting_rate_cents" | "years_experience"
-> & { rating: number | null; reviewCount: number; photos: { url: string; caption: string }[] };
+> & { rating: number | null; reviewCount: number; photos: CardPhoto[] };
 
 const CARD_COLUMNS = "id, slug, display_name, city, specialties, portrait_url, starting_rate_cents, years_experience";
 
 /** Cards show work, not faces: attach each photographer's ratings and first few portfolio photos. */
 const PHOTOS_PER_CARD = 6;
 async function withRatings<T extends { id: string }>(rows: T[]) {
-  type Out = T & { rating: number | null; reviewCount: number; photos: { url: string; caption: string }[] };
+  type Out = T & { rating: number | null; reviewCount: number; photos: CardPhoto[] };
   if (!rows.length) return [] as Out[];
   const supabase = createPublicClient();
   const ids = rows.map((r) => r.id);
   const [{ data }, { data: items }] = await Promise.all([
     supabase.from("photographer_ratings").select("photographer_id, average, count").in("photographer_id", ids),
-    supabase.from("portfolio_items").select("photographer_id, image_url, caption, position").in("photographer_id", ids).order("position"),
+    supabase.from("portfolio_items").select("photographer_id, image_url, caption, category, position").in("photographer_id", ids).order("position"),
   ]);
   const byId = new Map((data ?? []).map((r) => [r.photographer_id, r]));
-  const photos = new Map<string, { url: string; caption: string }[]>();
+  const photos = new Map<string, CardPhoto[]>();
   for (const it of items ?? []) {
     const list = photos.get(it.photographer_id) ?? [];
-    if (list.length < PHOTOS_PER_CARD) list.push({ url: it.image_url, caption: it.caption });
+    if (list.length < PHOTOS_PER_CARD) list.push({ url: it.image_url, caption: it.caption, category: it.category });
     photos.set(it.photographer_id, list);
   }
   return rows.map((r) => ({
@@ -55,33 +57,6 @@ export async function searchPhotographers(filters: SearchFilters): Promise<Photo
   if (filters.yrs) q = q.gte("years_experience", filters.yrs);
   const { data } = await q.order("years_experience", { ascending: false }).limit(60);
   return withRatings(data ?? []);
-}
-
-export async function featuredPhotographers(city: string): Promise<PhotographerCard[]> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("photographers");
-
-  const supabase = createPublicClient();
-  const { data: local } = await supabase
-    .from("photographer_profiles")
-    .select(CARD_COLUMNS)
-    .eq("published", true)
-    .eq("city", city)
-    .order("years_experience", { ascending: false })
-    .limit(8);
-  let rows = local ?? [];
-  if (rows.length < 4) {
-    const { data: more } = await supabase
-      .from("photographer_profiles")
-      .select(CARD_COLUMNS)
-      .eq("published", true)
-      .neq("city", city)
-      .order("years_experience", { ascending: false })
-      .limit(8 - rows.length);
-    rows = [...rows, ...(more ?? [])];
-  }
-  return withRatings(rows);
 }
 
 /**
