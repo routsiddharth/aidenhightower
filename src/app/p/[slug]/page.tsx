@@ -52,7 +52,7 @@ async function PhotographerPage({ slug }: { slug: string }) {
         <div>
           <h1 className="text-[clamp(2.75rem,4vw,4rem)] leading-none tracking-tight">{p.display_name}</h1>
           <p className="mt-2 text-[19px] text-muted">
-            <i className="text-ink">{p.specialties.join(", ")}</i> · {p.city}
+            <span className="text-ink">{p.specialties.join(", ")}</span> · {p.city}
           </p>
           {rating ? (
             <a href="#reviews" className="mt-2 inline-flex items-center gap-2 hover:underline underline-offset-4">
@@ -108,7 +108,7 @@ async function PhotographerPage({ slug }: { slug: string }) {
                 <div>
                   <Stars value={r.rating} className="text-sm" />
                   <p className="mt-1">{r.reviewer}</p>
-                  <p className="text-sm italic text-muted">
+                  <p className="text-sm text-muted">
                     {r.event_type} · {shortDate(r.created_at.slice(0, 10))}
                   </p>
                 </div>
@@ -117,7 +117,7 @@ async function PhotographerPage({ slug }: { slug: string }) {
             ))}
           </ul>
         ) : (
-          <p className="mt-4 italic text-muted">Reviews appear here after {firstName}&rsquo;s first completed booking.</p>
+          <p className="mt-4 text-muted">Reviews appear here after {firstName}&rsquo;s first completed booking.</p>
         )}
       </section>
     </div>
@@ -145,7 +145,7 @@ async function BookingActions(props: { photographerId: string; firstName: string
         <Link href="/profile/photographer" className="btn btn-outline w-full">
           Edit details
         </Link>
-        <p className="text-center text-sm italic text-muted">This is how clients see your page.</p>
+        <p className="text-center text-sm text-muted">This is how clients see your page.</p>
       </div>
     );
   }

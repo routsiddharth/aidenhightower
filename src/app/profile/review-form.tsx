@@ -9,7 +9,7 @@ export function ReviewForm({ bookingId, firstName }: { bookingId: string; firstN
   const [rating, setRating] = useState(0);
   const [state, action, pending] = useActionState<FormState, FormData>(leaveReview, undefined);
 
-  if (state?.ok) return <p className="text-sm italic text-muted">{state.ok}</p>;
+  if (state?.ok) return <p className="text-sm text-muted">{state.ok}</p>;
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)} className="btn btn-outline !px-3 !py-1.5">
@@ -41,7 +41,7 @@ export function ReviewForm({ bookingId, firstName }: { bookingId: string; firstN
         <button className="btn btn-primary !py-2" disabled={pending || !rating}>
           {pending ? "Posting…" : "Post review"}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="text-sm italic text-muted">
+        <button type="button" onClick={() => setOpen(false)} className="text-sm text-muted">
           Cancel
         </button>
       </div>

@@ -38,7 +38,7 @@ export function ThreadList({ threads, viewerId, mode }: { threads: ThreadSummary
     return (
       <div className="p-6 text-center">
         <p className="text-lg">No conversations yet.</p>
-        <p className="mt-1 text-sm italic text-muted">
+        <p className="mt-1 text-sm text-muted">
           {mode === "photographer" ? "Quote requests from clients will show up here." : "Message a photographer from their page to start one."}
         </p>
         {mode !== "photographer" && (
@@ -66,7 +66,7 @@ export function ThreadList({ threads, viewerId, mode }: { threads: ThreadSummary
                 <span className={`truncate ${t.unread ? "font-semibold" : ""}`}>{t.name}</span>
                 <span className="shrink-0 text-xs text-muted">{messageTime(t.last_message_at)}</span>
               </div>
-              <p className="truncate text-sm italic text-ink-soft">{threadSubject(t)}</p>
+              <p className="truncate text-sm text-ink-soft">{threadSubject(t)}</p>
               <p className={`truncate text-sm ${t.unread ? "text-ink" : "text-muted"}`}>
                 {t.unread && <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-rust align-middle" />}
                 {t.preview}

@@ -8,7 +8,7 @@ export function Footer() {
         <span className="eyebrow">
           {SITE.place} — Est. {SITE.established}
         </span>
-        <span className="italic text-muted">{SITE.motto}.</span>
+        <span className="text-muted">{SITE.motto}.</span>
         <Link href="/contact" className="eyebrow !text-ink hover:underline underline-offset-4">
           Contact us
         </Link>

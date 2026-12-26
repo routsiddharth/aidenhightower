@@ -68,7 +68,7 @@ async function Checkout({ threadId, updated }: { threadId: string; updated: bool
           <div>
             <p className="eyebrow">{thread.event_type}</p>
             <p className="text-2xl leading-tight">{p.display_name}</p>
-            <Link href={`/p/${p.slug}`} className="text-sm italic text-muted underline-offset-4 hover:underline">
+            <Link href={`/p/${p.slug}`} className="text-sm text-muted underline-offset-4 hover:underline">
               View profile
             </Link>
           </div>
@@ -85,7 +85,7 @@ async function Checkout({ threadId, updated }: { threadId: string; updated: bool
         </div>
       </div>
 
-      <p className="mt-4 text-sm italic text-muted">
+      <p className="mt-4 text-sm text-muted">
         You&rsquo;ll pay the full amount now. All bookings are final and payments are non-refundable. {p.display_name.split(" ")[0]} is paid
         after your shoot.
       </p>

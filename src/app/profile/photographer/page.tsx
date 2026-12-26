@@ -25,7 +25,7 @@ async function Content() {
         ← Profile
       </Link>
       <h1 className="mt-2 text-4xl">{viewer.photographer ? "Edit your photographer page" : "Get booked on Portfolio"}</h1>
-      <p className="mb-8 mt-1 italic text-muted">
+      <p className="mb-8 mt-1 text-muted">
         {viewer.photographer
           ? "Changes show up on your public page right away."
           : "Same login, second hat. You can switch between client and photographer view any time."}

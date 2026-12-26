@@ -81,7 +81,7 @@ export function PortfolioEditor({ initial, specialties }: { initial: PortfolioIt
         }`}
       >
         <p className="text-xl">{uploading ? `Uploading ${uploading.done} of ${uploading.total}…` : "Drop photographs here"}</p>
-        <p className="mt-1 text-sm italic text-muted">JPEG, PNG or WebP. Large files are resized for the web automatically.</p>
+        <p className="mt-1 text-sm text-muted">JPEG, PNG or WebP. Large files are resized for the web automatically.</p>
         <button type="button" className="btn btn-outline mt-4" onClick={() => input.current?.click()} disabled={Boolean(uploading)}>
           Choose files
         </button>
@@ -100,7 +100,7 @@ export function PortfolioEditor({ initial, specialties }: { initial: PortfolioIt
       {error && <p className="mt-2 text-sm text-rust">{error}</p>}
 
       {items.length > 0 && (
-        <p className="mt-6 text-sm italic text-muted">Drag to reorder. The first photograph is shown large at the top of your page.</p>
+        <p className="mt-6 text-sm text-muted">Drag to reorder. The first photograph is shown large at the top of your page.</p>
       )}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={items.map((i) => i.id)} strategy={rectSortingStrategy}>
@@ -168,14 +168,14 @@ function Tile({
           onBlur={() => caption !== item.caption && onChange({ caption })}
           placeholder="Add a caption…"
           aria-label="Caption"
-          className="w-full border-b border-transparent bg-transparent text-sm italic outline-none focus:border-rule"
+          className="w-full border-b border-transparent bg-transparent text-sm outline-none focus:border-rule"
         />
         <div className="flex items-center justify-between gap-2">
           <select
             value={item.category ?? ""}
             onChange={(e) => onChange({ category: e.target.value || null })}
             aria-label="Photography type"
-            className="bg-transparent text-xs uppercase tracking-[0.12em] text-muted outline-none"
+            className="bg-transparent text-sm text-muted outline-none"
           >
             <option value="">No type</option>
             {specialties.map((s) => (
@@ -185,7 +185,7 @@ function Tile({
           <button
             type="button"
             onClick={() => confirm("Remove this photograph?") && onDelete()}
-            className="text-xs uppercase tracking-[0.12em] text-muted hover:text-rust"
+            className="text-sm text-muted hover:text-rust"
           >
             Remove
           </button>

@@ -16,7 +16,7 @@ export default function CalendarPage() {
         ← Profile
       </Link>
       <h1 className="mt-2 text-4xl">Availability</h1>
-      <p className="mb-6 italic text-muted">Click a day to block it. Clients can&rsquo;t request blocked or booked dates.</p>
+      <p className="mb-6 text-muted">Click a day to block it. Clients can&rsquo;t request blocked or booked dates.</p>
       <Suspense fallback={<div className="card h-96 animate-pulse" />}>
         <Content />
       </Suspense>

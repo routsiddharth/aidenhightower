@@ -54,7 +54,7 @@ export function QuoteForm({ threadId, defaults, today, onSent }: { threadId: str
           {state.error}
         </p>
       )}
-      <p className="col-span-full text-sm italic text-muted">You set the price. The client pays it in full when they accept; you&rsquo;re paid out the day after the shoot.</p>
+      <p className="col-span-full text-sm text-muted">You set the price. The client pays it in full when they accept; you&rsquo;re paid out the day after the shoot.</p>
     </form>
   );
 }

@@ -25,7 +25,7 @@ async function Content({ returned }: { returned: boolean }) {
   if (!viewer.photographer) redirect("/profile/photographer");
   if (!stripeEnabled()) {
     return (
-      <p className="mt-4 italic text-muted">
+      <p className="mt-4 text-muted">
         Payments run in development mode (no Stripe keys), so payouts are simulated. Add STRIPE_SECRET_KEY to turn on real payouts.
       </p>
     );

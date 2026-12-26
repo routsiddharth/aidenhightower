@@ -19,7 +19,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
                 <p className="text-rust" role="alert">Google sign-in didn&rsquo;t go through. Please try again.</p>
               )}
               <GoogleButton next={next} />
-              <p className="text-center italic text-muted">
+              <p className="text-center text-muted">
                 New here?{" "}
                 <Link href={`/signup?next=${encodeURIComponent(next)}`} className="text-ink underline underline-offset-4">
                   Create an account

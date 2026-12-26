@@ -43,7 +43,7 @@ export function ProfileMenu({ name, avatar, unread, mode, hasPhotographer }: Pro
         className="relative flex items-center gap-2"
       >
         <Avatar name={name} src={avatar} size={30} />
-        <span className="hidden text-[0.72rem] uppercase tracking-[0.14em] sm:inline">Profile</span>
+        <span className="hidden text-base sm:inline">Profile</span>
         {unread > 0 && (
           <span className="absolute -left-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rust px-1 text-[0.6rem] text-paper">
             {unread}

@@ -87,7 +87,7 @@ async function ClientDashboard({ viewer }: { viewer: Viewer }) {
           <div>
             <p className="eyebrow">Your profile</p>
             <h1 className="text-4xl leading-tight">{viewer.profile.full_name || "Welcome"}</h1>
-            <p className="italic text-muted">
+            <p className="text-muted">
               {viewer.profile.city}, NY · Member since {new Date(viewer.profile.created_at).getFullYear()}
             </p>
           </div>
@@ -125,7 +125,7 @@ async function ClientDashboard({ viewer }: { viewer: Viewer }) {
                 <Link href={`/messages/${t.id}`} className="flex items-baseline justify-between gap-4 border-b border-rule-soft py-3 hover:bg-sheet">
                   <span>
                     <span className="block">{t.photographer?.display_name}</span>
-                    <span className="text-sm italic text-muted">
+                    <span className="text-sm text-muted">
                       Quote request — {t.event_type}
                       {t.event_date ? `, ${shortDate(t.event_date)}` : ""}
                     </span>
@@ -211,7 +211,7 @@ async function PhotographerDashboard({ viewer }: { viewer: Viewer }) {
           <div>
             <p className="eyebrow">Photographer view</p>
             <h1 className="text-4xl leading-tight">{p.display_name}</h1>
-            <p className="italic text-muted">
+            <p className="text-muted">
               {p.specialties.join(" · ")} · from {money(p.starting_rate_cents)}/hr
             </p>
           </div>
@@ -260,7 +260,7 @@ async function PhotographerDashboard({ viewer }: { viewer: Viewer }) {
                 <Link href={`/messages/${t.id}`} className="flex items-baseline justify-between gap-4 border-b border-rule-soft py-3 hover:bg-sheet">
                   <span>
                     <span className="block">{t.client?.full_name || "Client"}</span>
-                    <span className="text-sm italic text-muted">
+                    <span className="text-sm text-muted">
                       {t.event_type}
                       {t.event_date ? ` — ${shortDate(t.event_date)}` : ""}
                       {t.location ? `, ${t.location}` : ""}
@@ -321,7 +321,7 @@ function Section({ title, id, children }: { title: string; id?: string; children
 }
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="py-3 italic text-muted">{children}</p>;
+  return <p className="py-3 text-muted">{children}</p>;
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -358,7 +358,7 @@ function BookingCard({
         <p className="text-sm">
           {longDate(b.event_date)} · {clock(b.start_time)} · {hoursLabel(b.hours)}
         </p>
-        <p className="text-sm italic text-muted">
+        <p className="text-sm text-muted">
           {b.event_type}
           {b.location ? ` · ${b.location}` : ""} · Ref. {b.reference}
           {photographer && ` · ${STATUS[b.status]}${b.status === "paid" ? " — payout after the shoot" : ""}`}
@@ -390,7 +390,7 @@ function CalendarFeed({ viewerId }: { viewerId: string }) {
   return (
     <section className="mt-12 border-t border-rule pt-4 text-sm">
       <p className="eyebrow">Sync your bookings</p>
-      <p className="mt-1 italic text-muted">
+      <p className="mt-1 text-muted">
         Subscribe once and every booking shows up in Google, Apple, or Notion Calendar automatically.
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-3">

@@ -59,11 +59,13 @@ export async function searchPhotographers(filters: SearchFilters): Promise<Photo
   return withRatings(data ?? []);
 }
 
+const HERO_PHOTOS = 5;
+
 /**
- * Home page photograph. One still image that changes each month, taken from a
- * different photographer's lead frame (rotates through published photographers).
+ * Home page photographs. Everyone's lead photograph first, then second photographs if there
+ * are few photographers. Which photographer comes first changes each month.
  */
-export async function photoOfTheMonth() {
+export async function heroPhotos() {
   "use cache";
   cacheLife("hours");
   cacheTag("photographers");
@@ -74,26 +76,25 @@ export async function photoOfTheMonth() {
     .select("id, slug, display_name")
     .eq("published", true)
     .order("created_at");
-  if (!people?.length) return null;
-  const { data: leads } = await supabase
+  if (!people?.length) return [];
+  const { data: items } = await supabase
     .from("portfolio_items")
     .select("photographer_id, image_url, caption, position")
     .in("photographer_id", people.map((p) => p.id))
     .order("position");
-  const lead = new Map<string, { image_url: string; caption: string }>();
-  for (const it of leads ?? []) if (!lead.has(it.photographer_id)) lead.set(it.photographer_id, it);
-  const withWork = people.filter((p) => lead.has(p.id));
-  if (!withWork.length) return null;
+
+  const work = people
+    .map((p) => ({ name: p.display_name, slug: p.slug, items: (items ?? []).filter((it) => it.photographer_id === p.id) }))
+    .filter((p) => p.items.length);
+  if (!work.length) return [];
   const now = new Date();
-  const p = withWork[(now.getUTCFullYear() * 12 + now.getUTCMonth()) % withWork.length];
-  const it = lead.get(p.id)!;
-  return {
-    url: it.image_url,
-    caption: it.caption,
-    name: p.display_name,
-    slug: p.slug,
-    month: now.toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }),
-  };
+  const first = (now.getUTCFullYear() * 12 + now.getUTCMonth()) % work.length;
+  const order = [...work.slice(first), ...work.slice(0, first)];
+
+  const photos = Array.from({ length: HERO_PHOTOS }, (_, round) =>
+    order.flatMap((p) => (p.items[round] ? [{ url: p.items[round].image_url, caption: p.items[round].caption, name: p.name, slug: p.slug }] : [])),
+  ).flat();
+  return photos.filter((ph, i) => photos.findIndex((x) => x.url === ph.url) === i).slice(0, HERO_PHOTOS);
 }
 
 export type PublicReview = { id: string; rating: number; body: string; created_at: string; reviewer: string; event_type: string };

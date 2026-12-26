@@ -57,7 +57,7 @@ async function Success({ sessionId, threadId: threadParam }: { sessionId: string
     return (
       <div className="card p-8 text-center">
         <p className="text-2xl">We&rsquo;re confirming your payment…</p>
-        <p className="mt-2 italic text-muted">This usually takes a few seconds. Your booking will appear on your profile.</p>
+        <p className="mt-2 text-muted">This usually takes a few seconds. Your booking will appear on your profile.</p>
         <Link href="/profile" className="btn btn-outline mt-5">
           Go to your profile
         </Link>
@@ -80,7 +80,7 @@ async function Success({ sessionId, threadId: threadParam }: { sessionId: string
     <div className="text-center">
       <p className="eyebrow">Ref. {booking.reference}</p>
       <h1 className="mt-2 text-5xl">You&rsquo;re booked.</h1>
-      <p className="mx-auto mt-3 max-w-md text-lg italic text-ink-soft">
+      <p className="mx-auto mt-3 max-w-md text-lg text-ink-soft">
         {booking.event_type} with {name} on {longDate(booking.event_date)}, {clock(booking.start_time)} for {hoursLabel(Number(booking.hours))}.
       </p>
       <p className="mt-2">Paid in full: {money(booking.amount_cents, { cents: true })}</p>
@@ -95,7 +95,7 @@ async function Success({ sessionId, threadId: threadParam }: { sessionId: string
           Message {name.split(" ")[0]}
         </Link>
       </div>
-      <p className="mt-6 text-sm italic text-muted">A confirmation is on its way to your inbox.</p>
+      <p className="mt-6 text-sm text-muted">A confirmation is on its way to your inbox.</p>
     </div>
   );
 }

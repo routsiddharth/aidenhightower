@@ -21,7 +21,7 @@ export function BookingBox({ photographerId, firstName, specialties, slug, signe
         <Link href={`/login?next=${next}`} className="btn btn-outline w-full">
           Message {firstName}
         </Link>
-        <p className="text-center text-sm italic text-muted">You won&rsquo;t be charged yet.</p>
+        <p className="text-center text-sm text-muted">You won&rsquo;t be charged yet.</p>
       </div>
     );
   }
@@ -36,7 +36,7 @@ export function BookingBox({ photographerId, firstName, specialties, slug, signe
             <input type="hidden" name="photographer_id" value={photographerId} />
             <button className="btn btn-outline w-full">Message {firstName}</button>
           </form>
-          <p className="text-center text-sm italic text-muted">You won&rsquo;t be charged yet.</p>
+          <p className="text-center text-sm text-muted">You won&rsquo;t be charged yet.</p>
         </div>
       {/* A dialog, so opening the form doesn't stretch the headshot beside it */}
       <dialog ref={dlg} className="sheet" aria-labelledby="quoteH">
@@ -75,10 +75,10 @@ export function BookingBox({ photographerId, firstName, specialties, slug, signe
           <button className="btn btn-primary w-full" disabled={pending}>
             {pending ? "Sending…" : "Send request"}
           </button>
-          <button type="button" onClick={() => dlg.current?.close()} className="w-full text-sm italic text-muted hover:text-ink">
+          <button type="button" onClick={() => dlg.current?.close()} className="w-full text-sm text-muted hover:text-ink">
             Cancel
           </button>
-          <p className="text-center text-sm italic text-muted">
+          <p className="text-center text-sm text-muted">
             {firstName} will reply with a quote. You won&rsquo;t be charged until you accept it.
           </p>
         </form>

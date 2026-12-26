@@ -10,7 +10,7 @@ export function Gallery({ items, name }: { items: PortfolioItem[]; name: string 
   const categories = [...new Set(items.map((i) => i.category).filter(Boolean))] as string[];
   const shown = filter ? items.filter((i) => i.category === filter) : items;
 
-  if (!items.length) return <p className="mt-8 text-lg italic text-muted">No photographs yet.</p>;
+  if (!items.length) return <p className="mt-8 text-lg text-muted">No photographs yet.</p>;
 
   const cols = [0, 1, 2].map((c) => shown.filter((_, k) => k % 3 === c));
 
@@ -62,7 +62,7 @@ function Figure({ it, n, onOpen }: { it: PortfolioItem; n: number; onOpen: () =>
       </button>
       <figcaption className="mt-3 grid grid-cols-[36px_1fr_auto] items-baseline gap-2.5 text-[17px] leading-snug">
         <span className="eyebrow tabular-nums">{String(n).padStart(2, "0")}</span>
-        <i>{it.caption}</i>
+        {it.caption}
         {it.category && <span className="eyebrow">{it.category}</span>}
       </figcaption>
     </figure>
@@ -115,7 +115,7 @@ function Lightbox({ items, start, name, onClose }: { items: PortfolioItem[]; sta
         )}
       </div>
       <div className="flex items-baseline justify-between gap-4 px-6 py-4 text-[17px]">
-        <i>{it.caption}</i>
+        {it.caption}
         <span className="eyebrow !text-white/70 whitespace-nowrap">
           {String(i + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
           {it.category ? ` · ${it.category}` : ""}

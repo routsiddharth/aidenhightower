@@ -21,7 +21,7 @@ export function EditProfileForm({ name, city, avatar }: { name: string; city: st
             <option key={c}>{c}</option>
           ))}
         </select>
-        <span className="mt-1 block text-sm italic text-muted">We show photographers near you first.</span>
+        <span className="mt-1 block text-sm text-muted">We show photographers near you first.</span>
       </label>
       {state?.error && <p className="text-rust">{state.error}</p>}
       <button className="btn btn-primary" disabled={pending}>

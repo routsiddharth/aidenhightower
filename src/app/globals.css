@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f3f1ec;
-  --color-sheet: #f8f7f3;
-  --color-ink: #0d0d0c;
-  --color-ink-soft: #2e2b27;
-  --color-muted: #57524a;
-  --color-rule: #d8d3c9;
-  --color-rule-soft: #e6e2da;
-  --color-onink: #d6d1c7;
+  --color-paper: #ffffff;
+  --color-sheet: #ffffff;
+  --color-ink: #111111;
+  --color-ink-soft: #333333;
+  --color-muted: #5f5f5f;
+  --color-rule: #dadada;
+  --color-rule-soft: #f2f2f2;
+  --color-onink: #d2d2d2;
   --ease-out-soft: cubic-bezier(0.2, 0.7, 0.1, 1);
   --color-rust: #a8432a;
   --color-rust-soft: #f1ddd4;
@@ -41,18 +41,16 @@
 }
 
 @layer components {
-  /* Small tracked uppercase label */
+  /* Small label */
   .eyebrow {
-    font-size: 0.8rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: 1rem;
     color: var(--color-muted);
   }
   .rule {
     border-top: 1px solid var(--color-rule);
   }
   .rule-double {
-    border-top: 3px double var(--color-ink);
+    border-top: 1px solid var(--color-ink);
   }
 
   .btn {
@@ -61,9 +59,8 @@
     justify-content: center;
     gap: 0.5rem;
     padding: 0.7rem 1.25rem;
-    font-size: 0.75rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: 1.0625rem;
+    line-height: 1.3;
     border: 1px solid var(--color-ink);
     transition: background-color 150ms, color 150ms, opacity 150ms;
     white-space: nowrap;
@@ -104,7 +101,7 @@
     border-color: var(--color-ink);
   }
   select.field {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='m1 1 4 4 4-4' stroke='%236b655b'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='m1 1 4 4 4-4' stroke='%235f5f5f'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.75rem center;
     padding-right: 2rem;
@@ -119,9 +116,7 @@
     align-items: center;
     gap: 0.35rem;
     padding: 0.3rem 0.7rem;
-    font-size: 0.7rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 0.9375rem;
     border: 1px solid var(--color-rule);
     color: var(--color-ink);
     background: var(--color-sheet);
@@ -227,22 +222,23 @@ dialog.sheet[open] {
   }
 }
 
-/* Hero photograph settles in once */
-.hero-still {
-  animation: hero-settle 2.4s var(--ease-out-soft) both;
+/* Home page photographs: cross-fade, with a slow drift while each one shows */
+.hero-photo {
+  transition: opacity 1.8s ease-in-out;
 }
-@keyframes hero-settle {
+.hero-drift {
+  animation: hero-drift 10s linear both;
+}
+@keyframes hero-drift {
   from {
-    transform: scale(1.06);
-    opacity: 0;
+    transform: scale(1);
   }
   to {
-    transform: none;
-    opacity: 1;
+    transform: scale(1.08);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-still,
+  .hero-drift,
   dialog.sheet[open] {
     animation: none;
   }

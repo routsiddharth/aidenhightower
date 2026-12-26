@@ -31,7 +31,7 @@ async function Content({ welcome }: { welcome: boolean }) {
             ← Profile
           </Link>
           <h1 className="mt-2 text-4xl">Your portfolio</h1>
-          <p className="italic text-muted">
+          <p className="text-muted">
             {welcome ? "Your page is set up — now add your best work." : "Drag and drop to arrange. Captions save as you type."}
           </p>
         </div>

@@ -42,10 +42,10 @@ export function SignupChoice({ next, defaultRole }: { next: string; defaultRole:
             </label>
           ))}
         </div>
-        <p className="mt-3 italic text-muted">One account works for both — you can switch any time.</p>
+        <p className="mt-3 text-muted">One account works for both — you can switch any time.</p>
       </fieldset>
       <GoogleButton next={role === "photographer" ? "/profile/photographer" : next} />
-      <p className="text-center italic text-muted">
+      <p className="text-center text-muted">
         Already have an account?{" "}
         <Link href={`/login?next=${encodeURIComponent(next)}`} className="text-ink underline underline-offset-4">
           Log in

@@ -74,7 +74,7 @@ export function PhotographerForm({ existing, defaultName, siteHost }: { existing
             defaultValue={existing ? existing.starting_rate_cents / 100 : undefined}
             className="field"
           />
-          <span className="mt-1 block text-sm italic text-muted">Shown as &ldquo;from $X/hr&rdquo;. You quote each job.</span>
+          <span className="mt-1 block text-sm text-muted">Shown as &ldquo;from $X/hr&rdquo;. You quote each job.</span>
         </label>
         <label className="block">
           <span className="eyebrow label">Years in practice</span>
@@ -114,7 +114,7 @@ export function PhotographerForm({ existing, defaultName, siteHost }: { existing
       <label className="flex items-center gap-3">
         <input type="checkbox" name="published" defaultChecked={existing?.published ?? false} className="h-4 w-4 accent-[#1c1a17]" />
         <span>
-          Publish my page <span className="italic text-muted">— clients can find and book you</span>
+          Publish my page <span className="text-muted">— clients can find and book you</span>
         </span>
       </label>
 
