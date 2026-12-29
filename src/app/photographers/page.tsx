@@ -62,7 +62,7 @@ async function Browse({ f, min }: { f: FilterState; min: number }) {
         </div>
 
         {results.length ? (
-          <div className="mt-8 grid gap-x-6 gap-y-12 [grid-template-columns:repeat(auto-fill,minmax(270px,1fr))]">
+          <div className="mt-8 grid gap-x-5 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-10">
             {results.map((p) => (
               <PhotographerCard key={p.id} p={p} />
             ))}
@@ -84,9 +84,9 @@ async function Browse({ f, min }: { f: FilterState; min: number }) {
 function Skeleton() {
   return (
     <div className="wide pt-24">
-      <div className="grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(270px,1fr))]">
-        {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="aspect-[4/5] animate-pulse bg-rule-soft" />
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-10">
+        {Array.from({ length: 3 }, (_, i) => (
+          <div key={i} className="aspect-[3/2] animate-pulse bg-rule-soft" />
         ))}
       </div>
     </div>

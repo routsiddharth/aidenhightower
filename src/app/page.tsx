@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { HeroPhotos } from "@/components/hero-photos";
+import { PhotographerCaption } from "@/components/photographer-caption";
 import { heroPhotos, searchPhotographers, type PhotographerCard } from "@/lib/queries";
 import { getViewer } from "@/lib/viewer";
 import { CITIES, SPECIALTIES, type Specialty } from "@/lib/constants";
-import { money } from "@/lib/format";
 
 export default function HomePage() {
   return (
@@ -75,7 +75,7 @@ function SearchForm() {
 }
 
 /* ---------- rows of photographers ---------- */
-const PER_ROW = 4;
+const PER_ROW = 3;
 
 async function Rows() {
   const viewer = await getViewer();
@@ -111,7 +111,7 @@ function Row({ id, title, people, type }: { id: string; title: string; people: P
           See all
         </Link>
       </div>
-      <ul className="snap-track mt-5 gap-2 md:!grid md:grid-cols-4">
+      <ul className="snap-track mt-6 gap-5 lg:!grid lg:grid-cols-3 lg:gap-10">
         {people.slice(0, PER_ROW).map((p) => (
           <Tile key={p.id} p={p} type={type} />
         ))}
@@ -120,28 +120,25 @@ function Row({ id, title, people, type }: { id: string; title: string; people: P
   );
 }
 
-/** One photograph filling the card, with the photographer's name and starting price beneath. */
+/** One landscape photograph with the listing caption beneath. */
 function Tile({ p, type }: { p: PhotographerCard; type?: Specialty }) {
   const photo = p.photos.find((ph) => ph.category === type) ?? p.photos[0];
   const src = photo?.url ?? p.portrait_url;
   return (
-    <li className="max-md:!basis-[72%]">
+    <li className="max-sm:!basis-[86%] sm:max-lg:!basis-[46%]">
       <Link href={`/p/${p.slug}`} className="group block">
-        <div className="aspect-[4/5] overflow-hidden bg-rule-soft">
+        <div className="aspect-[3/2] overflow-hidden bg-rule-soft">
           {src && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={src}
               alt={photo?.caption ?? `Portrait of ${p.display_name}`}
               loading="lazy"
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover object-[50%_20%]"
             />
           )}
         </div>
-        <h3 className="mt-2.5 text-xl leading-snug underline-offset-[3px] group-hover:underline">{p.display_name}</h3>
-        <p className="text-[17px] leading-snug text-muted">
-          {p.city} · from {money(p.starting_rate_cents)}
-        </p>
+        <PhotographerCaption p={p} />
       </Link>
     </li>
   );
@@ -149,9 +146,9 @@ function Tile({ p, type }: { p: PhotographerCard; type?: Specialty }) {
 
 function RowSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-2 pt-14 md:grid-cols-4">
+    <div className="grid gap-5 pt-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-10">
       {Array.from({ length: PER_ROW }, (_, i) => (
-        <div key={i} className="aspect-[4/5] animate-pulse bg-rule-soft" />
+        <div key={i} className="aspect-[3/2] animate-pulse bg-rule-soft" />
       ))}
     </div>
   );

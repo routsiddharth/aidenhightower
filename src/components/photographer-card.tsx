@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Avatar } from "./avatar";
-import { initials, money } from "@/lib/format";
+import { PhotographerCaption } from "./photographer-caption";
+import { initials } from "@/lib/format";
 import type { PhotographerCard as Card } from "@/lib/queries";
 
 const arrow =
@@ -38,7 +38,7 @@ export function PhotographerCard({ p }: { p: Card }) {
 
   return (
     <article className="group/card">
-      <div className="relative aspect-[4/5] overflow-hidden bg-rule-soft">
+      <div className="relative aspect-[3/2] overflow-hidden bg-rule-soft">
         {n ? (
           <div
             ref={track}
@@ -94,7 +94,7 @@ export function PhotographerCard({ p }: { p: Card }) {
                   alt={ph.caption}
                   draggable={false}
                   loading={k ? "lazy" : undefined}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover object-[50%_20%]"
                 />
               </Link>
             ))}
@@ -104,6 +104,14 @@ export function PhotographerCard({ p }: { p: Card }) {
             {initials(p.display_name)}
           </Link>
         )}
+
+        {/* White on a dark fade, so the rating stays readable over any photograph */}
+        {p.rating ? (
+          <p className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 via-black/45 to-transparent px-3.5 pb-2.5 pt-12 text-[19px] font-medium leading-none text-white lining-nums [text-shadow:0_0_6px_rgba(0,0,0,.6)]">
+            <span aria-hidden="true">★ {p.rating.toFixed(1)}</span>
+            <span className="sr-only">Rated {p.rating.toFixed(1)} out of 5</span>
+          </p>
+        ) : null}
 
         {n > 1 && (
           <>
@@ -135,19 +143,8 @@ export function PhotographerCard({ p }: { p: Card }) {
         )}
       </div>
 
-      <Link href={href} className="group/info mt-3.5 grid grid-cols-[40px_1fr] items-start gap-3">
-        <Avatar name={p.display_name} src={p.portrait_url} size={40} square={false} />
-        <div>
-          <h3 className="text-[21px] leading-tight group-hover/info:underline underline-offset-[3px]">{p.display_name}</h3>
-          <p className="text-[17px] leading-snug text-muted">
-            {p.specialties.join(", ")} · {p.city}
-          </p>
-          <p className="mt-1.5 text-[17px] text-muted">
-            {money(p.starting_rate_cents)} /hr starting
-            {p.rating ? ` · ★ ${p.rating.toFixed(1)}` : null}
-          </p>
-          <p className="text-[17px] text-muted">{p.years_experience} yrs of experience</p>
-        </div>
+      <Link href={href} className="group block">
+        <PhotographerCaption p={p} />
       </Link>
     </article>
   );
