@@ -107,7 +107,10 @@ function Row({ id, title, people, type }: { id: string; title: string; people: P
         <h2 id={id} className="text-[clamp(1.6rem,2.4vw,2.25rem)] leading-tight tracking-tight">
           {title}
         </h2>
-        <Link href={type ? `/photographers?type=${type}` : "/photographers"} className="btn btn-primary" aria-label={`See all: ${title}`}>
+        <Link href={type ? `/photographers?type=${type}` : "/photographers"} className="see-all" aria-label={`See all: ${title}`}>
+          <svg aria-hidden="true">
+            <rect width="100%" height="100%" pathLength={1} />
+          </svg>
           See all
         </Link>
       </div>
