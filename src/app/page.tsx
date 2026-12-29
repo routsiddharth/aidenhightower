@@ -126,7 +126,7 @@ function Tile({ p, type }: { p: PhotographerCard; type?: Specialty }) {
   const src = photo?.url ?? p.portrait_url;
   return (
     <li className="max-sm:!basis-[86%] sm:max-lg:!basis-[46%]">
-      <Link href={`/p/${p.slug}`} className="group block">
+      <Link href={`/p/${p.slug}`} tabIndex={-1} className="block">
         <div className="aspect-[3/2] overflow-hidden bg-rule-soft">
           {src && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -138,8 +138,8 @@ function Tile({ p, type }: { p: PhotographerCard; type?: Specialty }) {
             />
           )}
         </div>
-        <PhotographerCaption p={p} />
       </Link>
+      <PhotographerCaption p={p} />
     </li>
   );
 }

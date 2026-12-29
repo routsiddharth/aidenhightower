@@ -15,19 +15,23 @@ const YEARS = [
 
 const pill = "border border-rule bg-paper px-4 py-2.5 text-[17px] transition-colors hover:border-ink";
 
-/** City picker + Airbnb-style "Filters" sheet (starting rate, experience). State lives in the URL. */
+const option = (on: boolean) =>
+  `border px-4.5 py-2.5 text-[17px] ${on ? "border-ink bg-ink text-paper" : "border-rule hover:border-ink"}`;
+
+/** City picker + Airbnb-style "Filters" sheet (location, starting rate, experience). State lives in the URL. */
 export function Filters(props: FilterState) {
   const router = useRouter();
   const pathname = usePathname();
   const [pending, start] = useTransition();
   const dlg = useRef<HTMLDialogElement>(null);
+  const [city, setCity] = useState(props.city);
   const [max, setMax] = useState(props.max || CEIL);
   const [yrs, setYrs] = useState(props.yrs);
 
   const push = (next: Partial<FilterState>) =>
     start(() => router.replace(`${pathname}${toQuery({ ...props, ...next })}`, { scroll: false }));
 
-  const extra = (props.max && props.max < CEIL ? 1 : 0) + (props.yrs ? 1 : 0);
+  const extra = (props.city ? 1 : 0) + (props.max && props.max < CEIL ? 1 : 0) + (props.yrs ? 1 : 0);
 
   return (
     <div className={`flex items-center gap-2.5 ${pending ? "opacity-70" : ""}`}>
@@ -46,6 +50,7 @@ export function Filters(props: FilterState) {
         aria-haspopup="dialog"
         className={`${pill} flex items-center gap-2`}
         onClick={() => {
+          setCity(props.city);
           setMax(props.max || CEIL);
           setYrs(props.yrs);
           dlg.current?.showModal();
@@ -75,6 +80,16 @@ export function Filters(props: FilterState) {
         </div>
         <div className="px-7">
           <section className="border-b border-rule py-7">
+            <h3 className="text-2xl">Location</h3>
+            <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Location">
+              {["", ...CITIES].map((c) => (
+                <button key={c || "all"} type="button" aria-pressed={city === c} onClick={() => setCity(c)} className={option(city === c)}>
+                  {c || "Anywhere"}
+                </button>
+              ))}
+            </div>
+          </section>
+          <section className="border-b border-rule py-7">
             <h3 className="text-2xl">Starting rate</h3>
             <p className="mb-4 mt-1 text-lg text-muted">
               Up to <b className="font-normal">{max >= CEIL ? "any rate" : `$${max}`}</b>
@@ -100,7 +115,7 @@ export function Filters(props: FilterState) {
                   type="button"
                   aria-pressed={yrs === v}
                   onClick={() => setYrs(v)}
-                  className={`border px-4.5 py-2.5 text-[17px] ${yrs === v ? "border-ink bg-ink text-paper" : "border-rule hover:border-ink"}`}
+                  className={option(yrs === v)}
                 >
                   {t}
                 </button>
@@ -113,6 +128,7 @@ export function Filters(props: FilterState) {
             type="button"
             className="text-lg underline underline-offset-4"
             onClick={() => {
+              setCity("");
               setMax(CEIL);
               setYrs(0);
             }}
@@ -124,7 +140,7 @@ export function Filters(props: FilterState) {
             className="btn btn-primary"
             onClick={() => {
               dlg.current?.close();
-              push({ max: max >= CEIL ? 0 : max, yrs });
+              push({ city, max: max >= CEIL ? 0 : max, yrs });
             }}
           >
             Show photographers

@@ -143,9 +143,7 @@ export function PhotographerCard({ p }: { p: Card }) {
         )}
       </div>
 
-      <Link href={href} className="group block">
-        <PhotographerCaption p={p} />
-      </Link>
+      <PhotographerCaption p={p} />
     </article>
   );
 }
