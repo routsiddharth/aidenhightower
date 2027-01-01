@@ -55,8 +55,9 @@ export function HeroPhotos({ photos }: { photos: HeroPhoto[] }) {
       </div>
       <div
         className="pointer-events-none absolute inset-0"
-        style={{ background: "linear-gradient(180deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.34) 35%,rgba(0,0,0,.2) 60%,rgba(0,0,0,.6) 100%)" }}
+        style={{ background: "linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.38) 30%,rgba(0,0,0,.38) 65%,rgba(0,0,0,.6) 100%)" }}
       />
+      <div className="pointer-events-none absolute inset-0 hidden bg-black/35 dark:block" />
       <div className="wide absolute inset-x-0 bottom-0 z-10 pb-7">
         <p className="text-[17px]">
           Photo by{" "}

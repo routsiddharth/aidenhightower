@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { SITE } from "@/lib/constants";
+import { ThemeToggle } from "./theme-toggle";
 
 /**
  * Site header. On the home page it floats over the hero photograph in white and
@@ -52,13 +53,16 @@ export function StaticHeader({ children }: { children?: ReactNode }) {
 
 function HeaderBar({ children }: { children?: ReactNode }) {
   return (
-    <div className="wide flex h-12 items-center justify-between gap-6">
-      <Link href="/" className="whitespace-nowrap text-xl font-medium uppercase leading-none tracking-[0.14em]" aria-label={`${SITE.name} home`}>
+    <div className="wide flex h-12 items-center justify-between gap-3 sm:gap-6">
+      <Link href="/" className="whitespace-nowrap text-xl max-[360px]:text-base font-medium uppercase leading-none tracking-[0.14em]" aria-label={`${SITE.name} home`}>
         {SITE.name}
       </Link>
-      <nav className="flex items-center gap-4 sm:gap-7" aria-label="Account">
-        {children}
-      </nav>
+      <div className="flex items-center gap-4 max-[360px]:gap-2.5 sm:gap-7">
+        <ThemeToggle />
+        <nav className="flex items-center gap-4 max-[360px]:gap-2.5 sm:gap-7" aria-label="Account">
+          {children}
+        </nav>
+      </div>
     </div>
   );
 }

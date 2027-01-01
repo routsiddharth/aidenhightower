@@ -6,7 +6,7 @@ export async function AccountCorner() {
   const viewer = await getViewer();
   if (!viewer) {
     return (
-      <div className="flex items-center gap-4 whitespace-nowrap sm:gap-7">
+      <div className="flex items-center gap-4 whitespace-nowrap max-[360px]:gap-2.5 sm:gap-7">
         <Link href="/login" className="eyebrow !text-current hover:underline underline-offset-[6px]">
           Log in
         </Link>

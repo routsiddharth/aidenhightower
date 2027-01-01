@@ -18,9 +18,15 @@ export const metadata: Metadata = {
   description: "Find and book working photographers in New York. Browse portfolios, message directly, and pay securely.",
 };
 
+/** Applies the saved light/dark choice before the first paint, so dark mode never flashes white. */
+const THEME_SCRIPT = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${garamond.variable} h-full`}>
+    <html lang="en" data-theme="light" suppressHydrationWarning className={`${garamond.variable} h-full`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <Suspense fallback={<StaticHeader />}>
           <SiteHeader>

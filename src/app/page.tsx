@@ -25,7 +25,7 @@ async function Hero() {
   return (
     <section id="hero" className="relative h-[100svh] max-h-[1100px] min-h-[640px] overflow-hidden bg-[#151515] text-white" aria-label="Introduction">
       <HeroPhotos photos={photos} />
-      <div className="wide relative flex flex-col items-center pt-28 text-center md:pt-36">
+      <div className="wide relative flex h-full flex-col items-center justify-center text-center">
         <h1 className="max-w-[20ch] text-balance text-[clamp(2.3rem,4.4vw,4.25rem)] leading-[1.04] tracking-tight [text-shadow:0_1px_18px_rgba(0,0,0,.35)]">
           Working photographers, booked by the hour.
         </h1>
@@ -39,19 +39,20 @@ async function Hero() {
 }
 
 const sel =
-  "h-16 w-full cursor-pointer appearance-none bg-transparent pl-6 pr-12 text-[21px] outline-none focus-visible:shadow-[inset_0_-3px_0_var(--color-ink)] md:h-20 md:text-2xl";
-const chevron = "pointer-events-none absolute right-6 top-1/2 -mt-1.5 h-2 w-2 rotate-45 border-b-[1.5px] border-r-[1.5px] border-ink";
+  "h-full w-full cursor-pointer appearance-none truncate rounded-full bg-transparent pl-5 pr-9 text-[17px] max-[360px]:pl-3 max-[360px]:pr-5 max-[360px]:text-base outline-none transition-colors hover:bg-white/10 focus-visible:bg-white/20 sm:pl-6 sm:text-lg [&>option]:bg-paper [&>option]:text-ink";
+const chevron = "pointer-events-none absolute right-4 top-1/2 -mt-1 max-[360px]:right-2.5 h-1.5 w-1.5 rotate-45 border-b-[1.5px] border-r-[1.5px] border-white sm:right-5";
 
-/** One wide search bar. A plain GET form, so it works before JS loads. */
+/** A slim, tinted-glass search bar, so the photograph carries on behind it. It dims bright
+ * photographs so the white words stay readable. A plain GET form, so it works before JS loads. */
 function SearchForm() {
   return (
     <form
       action="/photographers"
       role="search"
       aria-label="Find a photographer"
-      className="mt-10 grid w-full max-w-[900px] bg-paper text-left text-ink sm:grid-cols-[1fr_1fr_auto]"
+      className="mt-8 grid h-13 w-full max-w-[560px] grid-cols-[1fr_1fr_auto] rounded-full border border-white/40 bg-white/15 p-1 text-left text-white backdrop-blur-md backdrop-brightness-[.62] dark:border-white/25 dark:bg-black/30 [text-shadow:0_1px_8px_rgba(0,0,0,.45)]"
     >
-      <div className="relative border-b border-rule sm:border-b-0 sm:border-r">
+      <div className="relative min-w-0">
         <select name="type" defaultValue="" aria-label="Specialty" className={sel}>
           <option value="">Any specialty</option>
           {SPECIALTIES.map((s) => (
@@ -60,7 +61,7 @@ function SearchForm() {
         </select>
         <span className={chevron} aria-hidden="true" />
       </div>
-      <div className="relative">
+      <div className="relative min-w-0 before:absolute before:inset-y-2.5 before:left-0 before:w-px before:bg-white/40">
         <select name="city" defaultValue="" aria-label="Location" className={sel}>
           <option value="">Anywhere</option>
           {CITIES.map((c) => (
@@ -69,7 +70,16 @@ function SearchForm() {
         </select>
         <span className={chevron} aria-hidden="true" />
       </div>
-      <button className="m-1.5 h-14 bg-ink px-10 text-xl text-paper transition-colors hover:bg-ink-soft md:h-auto">Search</button>
+      <button
+        aria-label="Search"
+        className="flex items-center justify-center rounded-full bg-paper text-lg text-ink transition-colors [text-shadow:none] hover:bg-ink hover:text-paper dark:bg-white/20 dark:text-white dark:hover:bg-ink dark:hover:text-paper max-sm:aspect-square sm:px-6"
+      >
+        <span className="max-sm:hidden">Search</span>
+        <svg viewBox="0 0 20 20" className="h-[18px] w-[18px] sm:hidden" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.5" />
+          <path d="m13 13 4.5 4.5" />
+        </svg>
+      </button>
     </form>
   );
 }

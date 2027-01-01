@@ -112,7 +112,7 @@ export function PhotographerForm({ existing, defaultName, siteHost }: { existing
       </label>
 
       <label className="flex items-center gap-3">
-        <input type="checkbox" name="published" defaultChecked={existing?.published ?? false} className="h-4 w-4 accent-[#1c1a17]" />
+        <input type="checkbox" name="published" defaultChecked={existing?.published ?? false} className="h-4 w-4 accent-ink" />
         <span>
           Publish my page <span className="text-muted">— clients can find and book you</span>
         </span>

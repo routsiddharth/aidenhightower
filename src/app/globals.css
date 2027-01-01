@@ -17,7 +17,23 @@
   --font-sans: var(--font-garamond), Georgia, serif;
 }
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @layer base {
+  /* Dark mode: the same names, turned over. Set by ThemeToggle. */
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --color-paper: #121212;
+    --color-sheet: #1a1a1a;
+    --color-ink: #f2f0ec;
+    --color-ink-soft: #d3d0ca;
+    --color-muted: #a5a29c;
+    --color-rule: #363533;
+    --color-rule-soft: #222120;
+    --color-onink: #4a4845;
+    --color-rust: #e39276;
+    --color-rust-soft: #45271c;
+  }
   html {
     background: var(--color-paper);
     color: var(--color-ink);
@@ -141,7 +157,7 @@
     border-color: var(--color-ink);
   }
   select.field {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='m1 1 4 4 4-4' stroke='%235f5f5f'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='m1 1 4 4 4-4' stroke='%23808080'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.75rem center;
     padding-right: 2rem;
@@ -179,6 +195,13 @@
     margin-inline: auto;
     padding-inline: 1.5rem;
   }
+}
+
+/* Light/dark: the old page fades into the new one */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 700ms;
+  animation-timing-function: ease-in-out;
 }
 
 /* Thin, quiet scrollbars in scroll panes */
